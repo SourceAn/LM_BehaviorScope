@@ -39,3 +39,6 @@ uploads/face_templates/*
 # Logs
 logs/
 *.log
+
+# Generated analysis exports
+analysis_results/

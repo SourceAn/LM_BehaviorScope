@@ -77,6 +77,14 @@ MYSQL_USER=root
 MYSQL_PASSWORD=123456
 ```
 
+如果需要验证行为分析的大模型调用，请在 `.env` 中继续配置：
+
+```env
+DEEPSEEK_API_KEY=your_deepseek_api_key_here
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+LONG_ANALYSIS_MODEL=deepseek-reasoner
+```
+
 6. 启动项目：
 
 在 PyCharm 中右键运行 `app.py`，或运行：
@@ -217,3 +225,25 @@ http://127.0.0.1:5000
 - 员工列表、人脸模板管理、请假审核页面可打开
 - 员工请假、资料、修改密码页面可打开
 - MySQL 模式下配置 `DATABASE_URL` 后应用可启动
+
+## 测试数据导入与行为分析验证
+
+项目提供了 CSV 考勤数据导入脚本。脚本只向现有 `attendance` 表追加记录，不会删除表、重建数据库或覆盖员工账号。
+
+```bash
+python scripts/import_attendance_csv_to_sqlite.py attendance.csv --db instance/lemon.db
+```
+
+如果 CSV 中的测试工号与当前数据库员工工号不一致，可按当前数据库员工工号顺序重映射后导入：
+
+```bash
+python scripts/import_attendance_csv_to_sqlite.py attendance.csv --db instance/lemon.db --remap-current
+```
+
+行为分析大模型验证脚本：
+
+```bash
+python scripts/verify_analysis_llm.py --employee-id 999999991 --employee-id 999999992
+```
+
+接口可用时，脚本会生成长期和短期分析记录，并在 `analysis_results/` 下保存每个员工的 JSON 结果。该目录属于运行期输出，默认不会提交到 GitHub。
